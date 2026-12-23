@@ -26,7 +26,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import me.lucko.fabric.api.permissions.v0.Permissions
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents
 import net.minecraft.server.permissions.PermissionLevel
 import net.minecraft.server.MinecraftServer
@@ -149,7 +148,7 @@ suspend fun ServerPlayer.syncDiscord() {
 }
 
 suspend fun ServerPlayer.syncLinkedName() {
-    if (!config[LinkingSpec.nicknameSync] || !Permissions.check(this.createCommandSourceStack(), "blockbot.sync.name", true)) return
+    if (!config[LinkingSpec.nicknameSync] || !this.checkPermission(id("sync/name"), true)) return
     val member = getLinkedAccount()?.asMemberOrNull(Snowflake(config[BotSpec.guild]))
     member?.edit {
         nickname = name.string
@@ -162,7 +161,7 @@ suspend fun ServerPlayer.syncLinkedRoles() {
     config[LinkingSpec.syncedRoles].entries
         .forEach { syncedRole ->
             val hasPermission =
-                Permissions.check(this@syncLinkedRoles.createCommandSourceStack(), "blockbot.sync.roles.${syncedRole.key}", PermissionLevel.OWNERS)
+                this.checkPermission(id("sync/roles/${syncedRole.key}"), PermissionLevel.OWNERS)
             if (roles.contains(syncedRole.value) && !hasPermission) {
                 member.removeRole(Snowflake(syncedRole.value), "blockbot role sync")
             } else if (!roles.contains(syncedRole.value) && hasPermission) {

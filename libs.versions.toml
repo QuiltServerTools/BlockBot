@@ -1,12 +1,12 @@
 [versions]
-minecraft = "26.3"
-curseforge-minecraft="26.3"
-fabric-loader = "0.19.5"
+minecraft = "26.4.1"
+curseforge-minecraft="26.4.1"
+fabric-loader = "0.20.1"
 
-fabric-api = "0.161.0+26.3"
+fabric-api = "0.170.1+26.4.1"
 
 # Kotlin
-fabric-kotlin = "1.14.1+kotlin.2.4.20"
+fabric-kotlin = "1.14.4+kotlin.2.5.0"
 
 # Discord
 kord-extensions = "2.7.0-SNAPSHOT"
@@ -14,9 +14,8 @@ mc-discord-reserializer = "4.3.0"
 emoji-java = "5.1.1"
 adventure-gson = "5.1.1"
 
-placeholder-api = "3.2.0+26.3"
-permission-api = "0.7.0"
-vanish-api = "1.6.16+26.3"
+placeholder-api = "3.3.0+26.4"
+vanish-api = "1.6.17+26.4-rc-1"
 konf = "1.1.2"
 
 [libraries]
@@ -32,7 +31,6 @@ mcDiscordReserializer = { module = "dev.vankka:mcdiscordreserializer", version.r
 adventure-gson = { module = "net.kyori:adventure-text-serializer-gson", version.ref = "adventure-gson"}
 
 placeholder-api = { module = "eu.pb4:placeholder-api", version.ref = "placeholder-api" }
-permission-api = { module = "me.lucko:fabric-permissions-api", version.ref = "permission-api"}
 vanish-api = { module = "maven.modrinth:vanish", version.ref = "vanish-api"}
 konf-base = { module = "com.uchuhimo:konf-core", version.ref = "konf" }
 konf-toml = { module = "com.uchuhimo:konf-toml", version.ref = "konf" }

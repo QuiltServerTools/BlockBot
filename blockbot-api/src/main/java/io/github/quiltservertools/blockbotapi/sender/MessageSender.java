@@ -32,7 +32,7 @@ public class MessageSender {
                 Component.literal(commandSource.getTextName()),
                 commandSource.getDisplayName(),
                 type,
-                commandSource.registryAccess()
+                commandSource.holderLookups()
             );
         }
         return sender;

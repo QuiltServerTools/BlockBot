@@ -3,8 +3,8 @@ import org.jetbrains.changelog.Changelog
 plugins {
     java
     id("maven-publish")
-    id("net.fabricmc.fabric-loom") version "1.17.21"
-    kotlin("jvm") version "2.4.20"
+    id("net.fabricmc.fabric-loom") version "1.20.2"
+    kotlin("jvm") version "2.5.0"
     id("com.gradleup.shadow") version "9.3.0"
     kotlin("plugin.serialization") version "2.4.20"
     id("me.modmuss50.mod-publish-plugin") version "2.2.0"
@@ -55,9 +55,6 @@ allprojects {
 
         // Mods
         implementation(rootProject.libs.fabric.api)
-
-        // Optional deps
-        runtimeOnly(rootProject.libs.permission.api)
     }
 
     // Produce a sources distribution
@@ -105,9 +102,6 @@ dependencies {
     implementation(libs.placeholder.api)
     include(libs.placeholder.api)
 
-    implementation(libs.permission.api)
-    include(libs.permission.api)
-
     shadow(libs.mcDiscordReserializer)
     shadow(libs.adventure.gson)
 
@@ -116,10 +110,6 @@ dependencies {
 
     shadow(libs.konf.base)
     shadow(libs.konf.toml)
-
-    implementation("com.ibm.icu:icu4j:74.2")
-    include("com.ibm.icu:icu4j:74.2")
-    shadow("com.ibm.icu:icu4j:74.2")
 
     // Optional deps
     compileOnly(rootProject.libs.vanish.api)

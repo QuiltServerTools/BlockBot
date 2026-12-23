@@ -42,8 +42,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import me.drex.vanish.api.VanishEvents
 import net.fabricmc.loader.api.FabricLoader
-import net.kyori.adventure.text.KeybindComponent
-import net.kyori.adventure.text.TranslatableComponent
 import net.minecraft.advancements.Advancement
 import net.minecraft.core.component.DataComponents
 import net.minecraft.world.item.component.ItemLore
@@ -58,7 +56,6 @@ import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.HoverEvent
 import net.minecraft.network.chat.MutableComponent
 import net.minecraft.network.chat.Style
-import net.minecraft.util.Mth.clamp
 import net.minecraft.world.item.ItemStackTemplate
 import org.koin.core.component.inject
 import java.net.URI
@@ -198,7 +195,7 @@ class BlockBotApiExtension : Extension(), Bot {
                                 for (x2 in 0 until stepSize) {
                                     for (y2 in 0 until stepSize) {
                                         val color =
-                                            image.getRGB(clamp(x + x2, 0, width - 1), clamp(y + y2, 0, height - 1))
+                                            image.getRGB((x + x2).coerceIn(0, width - 1), (y + y2).coerceIn(0, height - 1))
                                         r += color.and(0xff0000).shr(16)
                                         g += color.and(0x00ff00).shr(8)
                                         b += color.and(0x0000ff)

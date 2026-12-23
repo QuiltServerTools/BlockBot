@@ -71,7 +71,7 @@ class ConsoleExtension : Extension() {
                     server
                 )
 
-                (server as DedicatedServer).handleConsoleInput(message, source)
+                server.execute { server.commands.performPrefixedCommand(source, message) }
                 return@register InteractionResult.SUCCESS
             }
 

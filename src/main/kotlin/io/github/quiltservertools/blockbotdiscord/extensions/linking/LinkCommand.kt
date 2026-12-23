@@ -1,27 +1,29 @@
 package io.github.quiltservertools.blockbotdiscord.extensions.linking
 
 import com.mojang.brigadier.CommandDispatcher
-import com.mojang.brigadier.arguments.LongArgumentType
 import com.mojang.brigadier.context.CommandContext
 import dev.kord.common.entity.Snowflake
 import dev.kord.core.Kord
-import eu.pb4.placeholders.api.ParserContext
 import io.github.quiltservertools.blockbotdiscord.BlockBotDiscord
 import io.github.quiltservertools.blockbotdiscord.config.LinkingSpec
 import io.github.quiltservertools.blockbotdiscord.config.config
 import io.github.quiltservertools.blockbotdiscord.config.formatUnlinkedDisconnectMessage
 import io.github.quiltservertools.blockbotdiscord.extensions.unwrap
+import io.github.quiltservertools.blockbotdiscord.id
 import io.github.quiltservertools.blockbotdiscord.logInfo
 import io.github.quiltservertools.blockbotdiscord.utility.formatText
 import kotlinx.coroutines.launch
+import net.fabricmc.fabric.api.permission.v1.PermissionContext
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates
 import net.minecraft.commands.arguments.GameProfileArgument
 import net.minecraft.server.players.NameAndId
-import net.minecraft.commands.Commands
 import net.minecraft.commands.Commands.argument
 import net.minecraft.commands.Commands.literal
 import net.minecraft.commands.CommandSourceStack
+import net.minecraft.commands.arguments.LongArgument
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.network.chat.Component
+import net.minecraft.server.permissions.PermissionLevel
 
 typealias Dispatcher = CommandDispatcher<CommandSourceStack>
 typealias Context = CommandContext<CommandSourceStack>
@@ -34,11 +36,13 @@ class LinkCommand(private val dispatcher: Dispatcher) {
                 .executes { linkAccount(it, it.source.playerOrException) }
                 .then(
                     literal("unlink")
-                        .requires { it.player?.nameAndId()?.isLinked() ?: false }
+                        .requires(PermissionPredicates.custom({ ctx ->
+                            ctx.get(PermissionContext.COMMAND_SOURCE_STACK)?.player?.nameAndId()?.isLinked() ?: false
+                        }, false))
                         .executes { unlinkAccount(it, it.source.playerOrException) })
                 .then(
                     literal("get")
-                        .requires (Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                        .requires (PermissionPredicates.require(id("link/get"), PermissionLevel.GAMEMASTERS))
                         .then(
                             literal("minecraft")
                             .then(
@@ -54,11 +58,11 @@ class LinkCommand(private val dispatcher: Dispatcher) {
                         .then(
                             literal("discord")
                             .then(
-                                argument("id", LongArgumentType.longArg(1))
+                                argument("id", LongArgument.longArg(1))
                                     .executes {
                                         getLinkedPlayer(
                                             it,
-                                            Snowflake(LongArgumentType.getLong(it, "id"))
+                                            Snowflake(LongArgument.getLong(it, "id"))
                                         )
                                     }
                             )
