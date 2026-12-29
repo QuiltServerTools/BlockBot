@@ -10,6 +10,7 @@ import net.minecraft.network.chat.Component;
 
 public interface Bot {
     void onChatMessage(MessageSender sender, Component message);
+    void onChatMessage(MessageSender sender, Component message, String channel);
     void onPlayerJoinMessage(ServerPlayer player);
     void onPlayerLeaveMessage(ServerPlayer player);
     void onPlayerDeath(ServerPlayer player, Component message);
@@ -17,7 +18,4 @@ public interface Bot {
     void onServerStart(MinecraftServer server);
     void onServerStop(MinecraftServer server);
     void onServerTick(MinecraftServer server);
-
-    void sendRelayMessage(String content, String channel);
-    void onRelayMessage(String content, String channel);
 }

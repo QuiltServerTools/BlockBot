@@ -7,6 +7,7 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.message.v1.ServerMessageEvents;
+import net.minecraft.network.chat.Component;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -46,7 +47,7 @@ public class BlockBotApi implements ModInitializer {
         LOGGER.info("Registered bot: " + bot);
     }
 
-    public static void sendRelayMessage(String content, String channel) {
-        bots.forEach(bot -> bot.sendRelayMessage(content, channel));
+    public static void sendChatMessage(MessageSender sender, Component message, String channel) {
+        bots.forEach(bot -> bot.onChatMessage(sender, message, channel));
     }
 }

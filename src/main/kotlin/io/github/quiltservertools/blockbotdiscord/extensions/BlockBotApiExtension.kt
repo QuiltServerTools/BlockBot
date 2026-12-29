@@ -27,6 +27,7 @@ import dev.vankka.mcdiscordreserializer.minecraft.MinecraftSerializer
 import dev.vankka.mcdiscordreserializer.minecraft.MinecraftSerializerOptions
 import io.github.quiltservertools.blockbotapi.Bot
 import io.github.quiltservertools.blockbotapi.Channels
+import io.github.quiltservertools.blockbotapi.event.ChannelChatMessageEvent
 import io.github.quiltservertools.blockbotapi.event.RelayMessageEvent
 import io.github.quiltservertools.blockbotapi.sender.MessageSender
 import io.github.quiltservertools.blockbotapi.sender.PlayerMessageSender
@@ -59,6 +60,7 @@ import net.minecraft.network.chat.Style
 import net.minecraft.world.item.ItemStackTemplate
 import org.koin.core.component.inject
 import java.net.URI
+import java.util.concurrent.ConcurrentHashMap
 import java.net.URL
 import javax.imageio.ImageIO
 import kotlin.math.ceil
@@ -68,6 +70,7 @@ import kotlin.math.max
 class BlockBotApiExtension : Extension(), Bot {
     override val name = "BlockBot Api Impl"
     private lateinit var chatWebhook: Webhook
+    private val channelWebhooks = ConcurrentHashMap<String, Webhook>()
 
     private val minecraftSerializer = MinecraftSerializer(
         MinecraftSerializerOptions.defaults()
@@ -119,6 +122,11 @@ class BlockBotApiExtension : Extension(), Bot {
                                     false
                                 )
                             }
+                        }
+                    } else if (configChannel != Channels.CONSOLE) {
+                        val messages = getChatMessage(sender, event.message)
+                        server.submit {
+                            ChannelChatMessageEvent.EVENT.invoker().message(configChannel, messages)
                         }
                     }
                 }
@@ -273,22 +281,12 @@ class BlockBotApiExtension : Extension(), Bot {
         }
     }
 
-    suspend fun createDiscordMessage(content: String) {
-        if (config[ChatRelaySpec.WebhookSpec.useWebhook]) {
-            chatWebhook.execute(chatWebhook.token!!) {
-                allowedMentions = mentions
-                this.content = content
-            }
-        } else {
-            val messageChannel = config.getChannel(Channels.CHAT, bot)
-            messageChannel.createMessage {
-                allowedMentions = mentions
-                this.content = content
-            }
-        }
+    override fun onChatMessage(sender: MessageSender, message: Component) {
+        onChatMessage(sender, message, Channels.CHAT)
     }
 
-    override fun onChatMessage(sender: MessageSender, message: Component) {
+    override fun onChatMessage(sender: MessageSender, message: Component, channel: String) {
+        if (channel != Channels.CHAT && !config[BotSpec.channels].containsKey(channel)) return
         BlockBotDiscord.launch {
             var content = discordSerializer.serialize(
                 message.toAdventure(sender.wrapperLookup),
@@ -301,7 +299,8 @@ class BlockBotApiExtension : Extension(), Bot {
 
             if (config[ChatRelaySpec.WebhookSpec.useWebhook]) {
                 if (sender.formatWebhookContent(content).isEmpty()) return@launch
-                chatWebhook.execute(chatWebhook.token!!) {
+                val webhook = webhookFor(channel)
+                webhook.execute(webhook.token!!) {
                     this.allowedMentions = mentions
                     this.username = config.formatWebhookAuthor(sender)
                     this.content = sender.formatWebhookContent(content)
@@ -310,7 +309,7 @@ class BlockBotApiExtension : Extension(), Bot {
             } else {
                 if (sender.formatMessageContent(content).isEmpty()) return@launch
 
-                val messageChannel = config.getChannel(Channels.CHAT, bot)
+                val messageChannel = config.getChannel(channel, bot)
                 messageChannel.createMessage {
                     allowedMentions = mentions
                     this.content = sender.formatMessageContent(content)
@@ -318,6 +317,12 @@ class BlockBotApiExtension : Extension(), Bot {
             }
         }
     }
+
+    private suspend fun webhookFor(channel: String): Webhook =
+        if (channel == Channels.CHAT) chatWebhook
+        else channelWebhooks.getOrPut(channel) {
+            ensureWebhook(config.getChannel(channel, bot) as TopGuildMessageChannel, config[ChatRelaySpec.WebhookSpec.webhookName])
+        }
 
     override fun onPlayerJoinMessage(player: ServerPlayer) {
         if (!player.isVanished()) sendPlayerJoinMessage(player)
@@ -417,13 +422,6 @@ class BlockBotApiExtension : Extension(), Bot {
                 }
             }
         }
-    }
-
-
-    override fun sendRelayMessage(content: String, channel: String) {
-    }
-
-    override fun onRelayMessage(content: String, channel: String) {
     }
 }
 

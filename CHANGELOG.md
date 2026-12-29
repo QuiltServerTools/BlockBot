@@ -6,6 +6,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.11] - 2026-12-29
+### Added
+- Chat channel message api
+
 ## [2.0.10] - 2026-09-28
 ### Changed
 - Update to 26.3
